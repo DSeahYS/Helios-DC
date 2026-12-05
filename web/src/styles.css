@@ -178,26 +178,29 @@ body,
 
 .split-workbench {
   display: grid;
-  grid-template-columns: 58% 42%;
+  grid-template-columns: minmax(0, calc(var(--left-col-pct, 60) * 1%)) 5px minmax(0, 1fr);
   height: calc(100vh - 36px);
   min-height: 0;
+}
+
+.split-workbench.maximized {
+  grid-template-columns: 1fr;
 }
 
 .left-column {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   min-width: 0;
   min-height: 0;
 }
 
 .globe-pane {
-  height: 56%;
-  min-height: 280px;
+  flex: 1;
+  min-height: 240px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
 }
 
@@ -259,6 +262,9 @@ body,
 }
 
 .chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   height: 20px;
   padding: 0 6px;
   border-radius: 2px;
@@ -384,13 +390,115 @@ body,
   height: 4px;
 }
 
+.resize-sash-col {
+  width: 5px;
+  min-width: 5px;
+  height: 100%;
+  cursor: col-resize;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  transition: background-color 100ms ease;
+}
+
+.resize-sash-col:hover,
+.resize-sash-col.dragging {
+  background: var(--accent-primary);
+}
+
+.resize-sash-row {
+  height: 5px;
+  min-height: 5px;
+  width: 100%;
+  cursor: row-resize;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  transition: background-color 100ms ease;
+}
+
+.resize-sash-row:hover,
+.resize-sash-row.dragging {
+  background: var(--accent-primary);
+}
+
 .oscilloscope-pane {
-  height: 44%;
-  min-height: 220px;
   display: flex;
   flex-direction: column;
   background: var(--bg-canvas);
+  overflow: hidden;
+  flex-shrink: 0;
+  min-height: 24px;
+}
+
+.oscilloscope-pane.collapsed {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.oscilloscope-header {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.oscilloscope-pane.collapsed .oscilloscope-header {
+  border-bottom: none;
+}
+
+.oscilloscope-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.oscilloscope-inline-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oscilloscope-grid-compact {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--bg-canvas);
+}
+
+.oscilloscope-grid-compact .trace-lane {
+  min-height: 0;
+  min-width: 0;
+  border-bottom: none;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.oscilloscope-grid-compact .trace-lane:last-child {
+  border-right: none;
+}
+
+.oscilloscope-grid-stacked {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
+  background: var(--bg-canvas);
 }
 
 .trace-lane {
@@ -414,19 +522,25 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   font-size: 10px;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .trace-title {
   color: var(--text-secondary);
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .trace-readout {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .right-column {
@@ -685,12 +799,27 @@ body,
     border-bottom: 1px solid var(--border-subtle);
   }
 
+  .resize-sash-col,
+  .resize-sash-row {
+    display: none;
+  }
+
   .globe-pane {
     height: 420px;
   }
 
-  .oscilloscope-pane {
-    height: 260px;
+  .oscilloscope-grid-compact {
+    grid-template-columns: 1fr;
+  }
+
+  .oscilloscope-grid-compact .trace-lane {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    min-height: 68px;
+  }
+
+  .oscilloscope-grid-compact .trace-lane:last-child {
+    border-bottom: none;
   }
 
   .mdao-grid {

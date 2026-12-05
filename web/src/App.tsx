@@ -6,7 +6,7 @@ import {
   Play,
   RefreshCw,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import {
   fetchConstellations,
   fetchHealth,
@@ -27,7 +27,7 @@ import { OrbitalCesiumViewport } from "./components/OrbitalCesiumViewport";
 import { PlanetaryTriagePanel } from "./components/PlanetaryTriagePanel";
 import { ProvenanceDbPanel } from "./components/ProvenanceDbPanel";
 import { StormRiskPanel } from "./components/StormRiskPanel";
-import { TelemetryCharts } from "./components/TelemetryCharts";
+import { type PlotDockMode, TelemetryCharts } from "./components/TelemetryCharts";
 import { getSupabaseClient } from "./supabase";
 import type {
   CameraCommand,
@@ -45,6 +45,7 @@ import type {
 } from "./types";
 
 type OperationalTab = "inspector" | "mdao" | "triage" | "migration" | "storm" | "provenance";
+type WorkbenchCssVars = CSSProperties & Record<`--${string}`, string>;
 
 export function App() {
   const [presets, setPresets] = useState<PresetSpec[]>([]);
@@ -73,6 +74,14 @@ export function App() {
     satIdx: 0,
   });
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
+  const [leftColPct, setLeftColPct] = useState<number>(60);
+  const [plotDockMode, setPlotDockMode] = useState<PlotDockMode>("compact");
+  const [plotHeightPx, setPlotHeightPx] = useState<number>(156);
+  const [viewportMaximized, setViewportMaximized] = useState<boolean>(false);
+  const [dragAxis, setDragAxis] = useState<"col" | "row" | null>(null);
+
+  const workbenchRef = useRef<HTMLDivElement | null>(null);
+  const leftColRef = useRef<HTMLElement | null>(null);
 
   const [offlineFallback, setOfflineFallback] = useState<boolean>(false);
   const [simLoading, setSimLoading] = useState<boolean>(false);
@@ -84,6 +93,45 @@ export function App() {
   const [dbMigrating, setDbMigrating] = useState<boolean>(false);
 
   const hasBrowserSupabase = getSupabaseClient() !== null;
+
+  useEffect(() => {
+    if (!dragAxis) {
+      return;
+    }
+    const prevUserSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = dragAxis === "col" ? "col-resize" : "row-resize";
+
+    function handlePointerMove(e: PointerEvent) {
+      if (dragAxis === "col" && workbenchRef.current) {
+        const rect = workbenchRef.current.getBoundingClientRect();
+        if (rect.width > 0) {
+          const pct = ((e.clientX - rect.left) / rect.width) * 100;
+          setLeftColPct(Math.max(35, Math.min(82, pct)));
+        }
+      } else if (dragAxis === "row" && leftColRef.current) {
+        const rect = leftColRef.current.getBoundingClientRect();
+        const nextHeight = rect.bottom - e.clientY;
+        setPlotHeightPx(Math.max(90, Math.min(460, nextHeight)));
+      }
+    }
+
+    function handlePointerUp() {
+      setDragAxis(null);
+    }
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [dragAxis]);
 
   useEffect(() => {
     let active = true;
@@ -178,6 +226,24 @@ export function App() {
     }));
   }
 
+  function handleChangePlotDockMode(nextMode: PlotDockMode) {
+    setPlotDockMode(nextMode);
+    if (nextMode === "compact" && plotHeightPx > 260) {
+      setPlotHeightPx(156);
+    } else if (nextMode === "stacked" && plotHeightPx < 240) {
+      setPlotHeightPx(300);
+    }
+  }
+
+  function handleToggleMaximize() {
+    const next = !viewportMaximized;
+    setViewportMaximized(next);
+    if (next && plotDockMode === "stacked") {
+      setPlotDockMode("compact");
+      setPlotHeightPx(156);
+    }
+  }
+
   async function handleRunTriage() {
     setTriageLoading(true);
     const res = await runTriage(180);
@@ -254,6 +320,10 @@ export function App() {
   const epochShort = currentStep
     ? new Date(currentStep.timestamp_utc).toISOString().slice(0, 19).replace("T", " ") + "Z"
     : "--";
+
+  const workbenchStyle: WorkbenchCssVars | undefined = viewportMaximized
+    ? undefined
+    : { "--left-col-pct": String(leftColPct) };
 
   return (
     <div className="workbench-root">
@@ -364,8 +434,12 @@ export function App() {
         </div>
       </header>
 
-      <div className="split-workbench">
-        <section className="left-column">
+      <div
+        ref={workbenchRef}
+        className={`split-workbench ${viewportMaximized ? "maximized" : ""}`}
+        style={workbenchStyle}
+      >
+        <section ref={leftColRef} className="left-column">
           <div className="globe-pane">
             <OrbitalCesiumViewport
               telemetry={telemetry}
@@ -383,6 +457,8 @@ export function App() {
               onSelectEntity={handleSelectEntity}
               cameraCommand={cameraCommand}
               onResetCamera={() => dispatchCameraCommand({ type: "reset" })}
+              viewportMaximized={viewportMaximized}
+              onToggleMaximize={handleToggleMaximize}
               simLoading={simLoading}
             />
             <div className="transport-strip">
@@ -442,14 +518,44 @@ export function App() {
             </div>
           </div>
 
+          {plotDockMode !== "collapsed" && (
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize telemetry plot dock"
+              className={`resize-sash-row ${dragAxis === "row" ? "dragging" : ""}`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                setDragAxis("row");
+              }}
+            />
+          )}
+
           <TelemetryCharts
             telemetry={telemetry}
             tIdx={tIdx}
             selectedSatIdx={selectedSatIdx}
+            mode={plotDockMode}
+            onChangeMode={handleChangePlotDockMode}
+            heightPx={plotHeightPx}
           />
         </section>
 
-        <section className="right-column">
+        {!viewportMaximized && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize inspector split pane"
+            className={`resize-sash-col ${dragAxis === "col" ? "dragging" : ""}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              setDragAxis("col");
+            }}
+          />
+        )}
+
+        {!viewportMaximized && (
+          <section className="right-column">
           <nav className="mode-strip" aria-label="Operational Modes">
             <button
               type="button"
@@ -576,6 +682,7 @@ export function App() {
             )}
           </div>
         </section>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type {
   CameraCommand,
   CrisisAOISpec,
@@ -49,6 +49,9 @@ export function EntityInspectorPanel({
   onCameraCommand,
 }: EntityInspectorPanelProps) {
   const [directoryOverride, setDirectoryOverride] = useState<DirectoryKind | null>(null);
+  useEffect(() => {
+    setDirectoryOverride(null);
+  }, [selectedEntity]);
   const activeDir: DirectoryKind = directoryOverride ?? selectedEntity.kind;
 
   const satNames = currentStep?.sat_names ?? [];

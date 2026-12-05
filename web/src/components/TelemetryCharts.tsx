@@ -1,9 +1,14 @@
 import type { TimestepTelemetry } from "../types";
 
+export type PlotDockMode = "compact" | "stacked" | "collapsed";
+
 interface TelemetryChartsProps {
   telemetry: TimestepTelemetry[];
   tIdx: number;
   selectedSatIdx: number;
+  mode: PlotDockMode;
+  onChangeMode: (m: PlotDockMode) => void;
+  heightPx?: number;
 }
 
 interface TraceSpec {
@@ -104,7 +109,14 @@ function OscilloscopeLane({
   );
 }
 
-export function TelemetryCharts({ telemetry, tIdx, selectedSatIdx }: TelemetryChartsProps) {
+export function TelemetryCharts({
+  telemetry,
+  tIdx,
+  selectedSatIdx,
+  mode,
+  onChangeMode,
+  heightPx = 156,
+}: TelemetryChartsProps) {
   const sIdx =
     telemetry.length > 0 ? Math.min(selectedSatIdx, telemetry[0].sat_names.length - 1) : 0;
 
@@ -123,8 +135,16 @@ export function TelemetryCharts({ telemetry, tIdx, selectedSatIdx }: TelemetryCh
   const maxNvme = nvmeTb.length > 0 ? Math.max(0.5, ...nvmeTb) * 1.1 : 1;
   const goodput = telemetry.map((t) => t.goodput_u_eff[sIdx] ?? 1);
 
-  return (
-    <div className="oscilloscope-pane">
+  const safeIdx = telemetry.length > 0 ? Math.min(Math.max(0, tIdx), telemetry.length - 1) : 0;
+  const curOpt = optMargin[safeIdx] ?? -20;
+  const curRf = rfMargin[safeIdx] ?? -20;
+  const curRad = radTempK[safeIdx] ?? 290;
+  const curSoc = battPct[safeIdx] ?? 0;
+  const curNvme = nvmeTb[safeIdx] ?? 0;
+  const curUEff = goodput[safeIdx] ?? 1;
+
+  const lanes = (
+    <>
       <OscilloscopeLane
         title="LINK MARGIN [dB]"
         tIdx={tIdx}
@@ -197,6 +217,53 @@ export function TelemetryCharts({ telemetry, tIdx, selectedSatIdx }: TelemetryCh
           },
         ]}
       />
+    </>
+  );
+
+  return (
+    <div
+      className={`oscilloscope-pane ${mode === "collapsed" ? "collapsed" : ""}`}
+      style={{ height: mode === "collapsed" ? 24 : heightPx }}
+    >
+      <div className="oscilloscope-header">
+        <div className="oscilloscope-header-left">
+          <span className="trace-title">COUPLED TELEMETRY TRACES</span>
+          <div className="oscilloscope-inline-readout">
+            <span style={{ color: "#22C55E" }}>OPT {curOpt.toFixed(2)} dB</span>
+            <span style={{ color: "#EAB308" }}>RF {curRf.toFixed(2)} dB</span>
+            <span style={{ color: "#F97316" }}>T_RAD {curRad.toFixed(1)} K</span>
+            <span style={{ color: "#3B82F6" }}>SOC {curSoc.toFixed(1)}%</span>
+            <span style={{ color: "#06B6D4" }}>NVME {curNvme.toFixed(3)} TB</span>
+            <span style={{ color: "#22C55E" }}>U_EFF {curUEff.toFixed(4)}</span>
+          </div>
+        </div>
+        <div className="segmented-group" role="group" aria-label="Telemetry Plot Layout">
+          <button
+            type="button"
+            className={`seg-btn ${mode === "compact" ? "active" : ""}`}
+            onClick={() => onChangeMode("compact")}
+          >
+            3-Col
+          </button>
+          <button
+            type="button"
+            className={`seg-btn ${mode === "stacked" ? "active" : ""}`}
+            onClick={() => onChangeMode("stacked")}
+          >
+            Stacked
+          </button>
+          <button
+            type="button"
+            className={`seg-btn ${mode === "collapsed" ? "active" : ""}`}
+            onClick={() => onChangeMode("collapsed")}
+          >
+            Collapse
+          </button>
+        </div>
+      </div>
+
+      {mode === "compact" && <div className="oscilloscope-grid-compact">{lanes}</div>}
+      {mode === "stacked" && <div className="oscilloscope-grid-stacked">{lanes}</div>}
     </div>
   );
 }

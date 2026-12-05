@@ -1,4 +1,5 @@
 import * as Cesium from "cesium";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   CameraCommand,
@@ -25,6 +26,8 @@ interface OrbitalCesiumViewportProps {
   onSelectEntity: (ref: SelectedEntityRef) => void;
   cameraCommand: CameraCommand | null;
   onResetCamera: () => void;
+  viewportMaximized: boolean;
+  onToggleMaximize: () => void;
   simLoading: boolean;
 }
 
@@ -136,11 +139,14 @@ export function OrbitalCesiumViewport({
   onSelectEntity,
   cameraCommand,
   onResetCamera,
+  viewportMaximized,
+  onToggleMaximize,
   simLoading,
 }: OrbitalCesiumViewportProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const creditRef = useRef<HTMLDivElement | null>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
+  const lastCmdIdRef = useRef<number>(-1);
   const sourcesRef = useRef<{
     orbits: Cesium.CustomDataSource;
     sats: Cesium.CustomDataSource;
@@ -160,6 +166,8 @@ export function OrbitalCesiumViewport({
   const [showOgsRings, setShowOgsRings] = useState(true);
   const [showSaa, setShowSaa] = useState(true);
   const [showEonet, setShowEonet] = useState(true);
+  const viewModeRef = useRef<GlobeViewMode>(viewMode);
+  viewModeRef.current = viewMode;
 
   const currentStep = telemetry[tIdx] ?? telemetry[0] ?? null;
 
@@ -269,7 +277,15 @@ export function OrbitalCesiumViewport({
       saa: saaSource,
     };
 
+    const resizeObserver = new ResizeObserver(() => {
+      if (!viewer.isDestroyed()) {
+        viewer.resize();
+      }
+    });
+    resizeObserver.observe(container);
+
     return () => {
+      resizeObserver.disconnect();
       handler.destroy();
       if (!viewer.isDestroyed()) {
         viewer.destroy();
@@ -644,6 +660,10 @@ export function OrbitalCesiumViewport({
     if (!viewer || viewer.isDestroyed() || !cameraCommand) {
       return;
     }
+    if (cameraCommand.id === lastCmdIdRef.current) {
+      return;
+    }
+    lastCmdIdRef.current = cameraCommand.id;
     if (cameraCommand.type === "reset") {
       viewer.camera.flyTo({
         destination: Cesium.Cartesian3.fromDegrees(
@@ -671,7 +691,7 @@ export function OrbitalCesiumViewport({
           targetHeight,
         ),
         orientation:
-          cameraCommand.type === "fly_ground" && viewMode === "3d"
+          cameraCommand.type === "fly_ground" && viewModeRef.current === "3d"
             ? {
                 heading: 0.0,
                 pitch: Cesium.Math.toRadians(-60.0),
@@ -681,7 +701,7 @@ export function OrbitalCesiumViewport({
         duration: 1.0,
       });
     }
-  }, [cameraCommand, viewMode]);
+  }, [cameraCommand]);
 
   const activeSatIdx =
     selectedEntity.kind === "satellite"
@@ -801,6 +821,19 @@ export function OrbitalCesiumViewport({
           </button>
           <button type="button" className="chip-btn" onClick={onResetCamera}>
             Reset View
+          </button>
+          <button
+            type="button"
+            className={`chip-btn ${viewportMaximized ? "active" : ""}`}
+            onClick={onToggleMaximize}
+            aria-label={viewportMaximized ? "Restore Split View" : "Maximize Viewport"}
+          >
+            {viewportMaximized ? (
+              <Minimize2 size={12} strokeWidth={1.5} />
+            ) : (
+              <Maximize2 size={12} strokeWidth={1.5} />
+            )}
+            {viewportMaximized ? "Split View" : "Maximize"}
           </button>
         </div>
       </div>
