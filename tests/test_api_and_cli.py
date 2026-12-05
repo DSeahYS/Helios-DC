@@ -11,7 +11,7 @@ from helios_dc.cli import app as cli_app
 
 
 def _assert_no_secrets_leaked(payload_text: str) -> None:
-    forbidden = ["i7uBG499MI36SaGT", "postgresql://", "postgres://"]
+    forbidden = ["synthetic-secret-pw-9999", "postgresql://", "postgres://"]
     env_pw = os.environ.get("SUPABASE_DB_PASSWORD", "").strip()
     if env_pw:
         forbidden.append(env_pw)
@@ -117,7 +117,7 @@ def test_api_simulate_and_ops_endpoints() -> None:
 
 
 def test_api_never_leaks_injected_password(monkeypatch) -> None:
-    fake_pw = "i7uBG499MI36SaGT"
+    fake_pw = "synthetic-secret-pw-9999"
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_DB_PASSWORD", fake_pw)
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test_token")
