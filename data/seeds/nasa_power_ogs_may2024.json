@@ -1,0 +1,466 @@
+{
+  "ogs-atacama": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -70.404,
+        -24.627,
+        562.66
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 4.6195,
+          "20240511": 3.9698,
+          "20240512": 3.557,
+          "20240513": 3.5964,
+          "20240514": 3.4459
+        },
+        "CLOUD_AMT": {
+          "20240510": 90.31,
+          "20240511": 92.41,
+          "20240512": 78.48,
+          "20240513": 86.39,
+          "20240514": 96.79
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.144,
+      "process": 0.01
+    }
+  },
+  "ogs-tenerife": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -16.512,
+        28.3,
+        178.78
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 7.5439,
+          "20240511": 7.483,
+          "20240512": 5.8402,
+          "20240513": 5.3784,
+          "20240514": 6.1205
+        },
+        "CLOUD_AMT": {
+          "20240510": 53.19,
+          "20240511": 49.38,
+          "20240512": 77.92,
+          "20240513": 79.35,
+          "20240514": 85.93
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.156,
+      "process": 0.01
+    }
+  },
+  "ogs-alice-springs": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        133.882,
+        -23.758,
+        577.42
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 4.8898,
+          "20240511": 5.2622,
+          "20240512": 5.0683,
+          "20240513": 5.0362,
+          "20240514": 4.7131
+        },
+        "CLOUD_AMT": {
+          "20240510": 10.88,
+          "20240511": 1.57,
+          "20240512": 31.52,
+          "20240513": 30.88,
+          "20240514": 62.57
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.151,
+      "process": 0.01
+    }
+  },
+  "ogs-table-mountain": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -117.682,
+        34.382,
+        1019.81
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 7.4218,
+          "20240511": 8.1602,
+          "20240512": 8.1101,
+          "20240513": 7.7326,
+          "20240514": 7.7064
+        },
+        "CLOUD_AMT": {
+          "20240510": 15.98,
+          "20240511": 8.61,
+          "20240512": 3.09,
+          "20240513": 26.55,
+          "20240514": 14.42
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.132,
+      "process": 0.01
+    }
+  },
+  "ogs-dongara": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        115.349,
+        -29.046,
+        269.95
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 2.8752,
+          "20240511": 3.9823,
+          "20240512": 3.1385,
+          "20240513": 1.1016,
+          "20240514": 2.82
+        },
+        "CLOUD_AMT": {
+          "20240510": 73.11,
+          "20240511": 32.95,
+          "20240512": 86.01,
+          "20240513": 98.35,
+          "20240514": 66.24
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.155,
+      "process": 0.01
+    }
+  },
+  "ogs-koganei": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.489,
+        35.707,
+        232.92
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 7.8694,
+          "20240511": 8.0916,
+          "20240512": 3.5897,
+          "20240513": 1.5905,
+          "20240514": 6.5815
+        },
+        "CLOUD_AMT": {
+          "20240510": 12.08,
+          "20240511": 22.87,
+          "20240512": 93.86,
+          "20240513": 99.7,
+          "20240514": 70.09
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.112,
+      "process": 0.01
+    }
+  },
+  "ogs-oberpfaffenhofen": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        11.28,
+        48.084,
+        623.06
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 6.6658,
+          "20240511": 6.6211,
+          "20240512": 6.9331,
+          "20240513": 6.5388,
+          "20240514": 7.8038
+        },
+        "CLOUD_AMT": {
+          "20240510": 29.95,
+          "20240511": 44.2,
+          "20240512": 18.61,
+          "20240513": 32.55,
+          "20240514": 8.8
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.102,
+      "process": 0.01
+    }
+  },
+  "ogs-learmonth": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        114.101,
+        -22.218,
+        17.34
+      ]
+    },
+    "properties": {
+      "parameter": {
+        "ALLSKY_SFC_SW_DWN": {
+          "20240510": 5.1662,
+          "20240511": 4.0063,
+          "20240512": 4.8962,
+          "20240513": 4.9162,
+          "20240514": 4.7006
+        },
+        "CLOUD_AMT": {
+          "20240510": 37.68,
+          "20240511": 57.04,
+          "20240512": 39.72,
+          "20240513": 34.85,
+          "20240514": 28.02
+        }
+      }
+    },
+    "header": {
+      "title": "NASA/POWER Source Native Resolution Daily Data",
+      "api": {
+        "version": "v2.10.5",
+        "name": "POWER Daily API"
+      },
+      "sources": [
+        "SYN1DEG"
+      ],
+      "fill_value": -999.0,
+      "time_standard": "LST",
+      "start": "20240510",
+      "end": "20240514"
+    },
+    "messages": [],
+    "parameters": {
+      "ALLSKY_SFC_SW_DWN": {
+        "units": "kW-hr/m^2/day",
+        "longname": "All Sky Surface Shortwave Downward Irradiance"
+      },
+      "CLOUD_AMT": {
+        "units": "%",
+        "longname": "Cloud Amount"
+      }
+    },
+    "times": {
+      "data": 0.115,
+      "process": 0.01
+    }
+  }
+}

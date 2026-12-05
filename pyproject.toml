@@ -26,6 +26,9 @@ dependencies = [
     "uvicorn>=0.32",
     "typer>=0.15",
     "rich>=13.9",
+    "psycopg[binary]>=3.2",
+    "supabase>=2.10",
+    "python-dotenv>=1.0",
 ]
 
 [dependency-groups]
