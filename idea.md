@@ -63,3 +63,13 @@ Probing the live APIs and Python wheels on Windows Python 3.13 surfaced four cri
 2. `sso-1mw-daylight-cluster`: 1 MW dawn-dusk SSO vs. 550 km inclined shell with and without Daylight ISL live migration.
 3. `may2024-g5-superstorm`: Historical May 10-13, 2024 G5 storm replay quantifying drag $\Delta v$, SEP/SAA goodput drop, and parametric SLA breaches.
 4. `grid-delay-mdao-trade`: Orbital vs. 61-month grid-delayed terrestrial AI data center Sobol sensitivity and NSGA-II Pareto front.
+
+## 6. Observed Verification Results (Dec 5, 2026)
+
+All checks ran against live-synced CelesTrak, NOAA SWPC, NASA DONKI, NASA EONET, NASA POWER, and Open-Meteo feeds persisted in DuckDB (`outputs/helios_cache.duckdb`) and verified by `uv run pytest -v` (33 passed).
+
+1. **Planetary Emergency Triage (`uv run helios triage`):** Observed 20 of 20 active NASA EONET events across 186 real CelesTrak spacecraft (`tanager`, `stations`, `resource`). Mean end-to-end alert latency fell from 103.89 min (raw dump) to 21.43 min (4.8x speedup, 99.999958% bandwidth saved), with all 20 Ed25519 signatures verified.
+2. **Starlink Daylight Live-Migration (`uv run helios migrate`):** Over 24 multi-plane CelesTrak Starlink satellites (`61.7%` ISL reachability), checkpoint sizes from 0.05 GB (0.17 s transfer) through 25.0 GB (80.01 s transfer) remained viable, deleting 54.19 kg of Li-ion battery mass and 17.54 m^2 of solar area ($258,259 launch CAPEX saved per node), while 100.0 GB (320.01 s) and 250.0 GB (800.01 s) exceeded ISL handoff budgets.
+3. **May 2024 G5 Storm vs. Live Dec 2026 (`uv run helios storm`):** Replaying May 10-14, 2024 (`Kp = 9.00`, `F10.7 = 230.0 sfu`, `SEP = 192.1 pfu`) produced a 10.80x peak drag ratio, 10.85 m/s emergency storm `dv` at 350 km, and 295 parametric breaches (`$544,222.92` expected annual loss, `$2,029,658.14` 99% TVaR, `$767,038.20` fair parametric premium). Live Dec 2026 (`Kp = 2.23`, `F10.7 = 124.0 sfu`) logged 0 breaches.
+4. **Sobol & NSGA-II (`uv run helios mdao`):** Top Sobol total-order sensitivity drivers were `ogs_cloud_factor` (`ST = 0.5289`) and `workload_gamma_log10` (`ST = 0.3213`), followed by `launch_cost_usd_per_kg` (`ST = 0.2244`). NSGA-II yielded 24 non-dominated designs spanning `$5.0201/GPU-hr` (`53.76 kg/kW`) to `$9.1171/GPU-hr` (`39.63 kg/kW`).
+5. **Flight-Software 3D Workbench (`web/`):** Built with React 19, strict TypeScript, Three.js, Lucide icons, IBM Plex Sans/Mono (`tabular-nums`), flat `#0B0D10`/`#111419`/`#181C23` instrumentation surfaces, and enforced by `tests/test_ui_anti_slop.py`.
