@@ -184,11 +184,73 @@ export interface EconomicsResult {
   npv_5yr_usd: number;
 }
 
+export interface ConstellationSpec {
+  id: string;
+  label: string;
+  description: string;
+  source_group: string;
+  orbit_regime: string;
+  sat_count: number;
+}
+
+export interface SatelliteMetadata {
+  name: string;
+  norad_cat_id: number;
+  cospar_id: string;
+  epoch: string;
+  constellation_group: string;
+  mean_motion_rev_day: number;
+  period_min: number;
+  semi_major_axis_km: number;
+  apogee_km: number;
+  perigee_km: number;
+  inclination_deg: number;
+  raan_deg: number;
+  eccentricity: number;
+  operator: string;
+  mission_summary: string;
+  payload_sensors: string;
+  helios_role: string;
+  it_power_kw: number;
+  isl_rate_gbps: number;
+  nvme_capacity_tb: number;
+}
+
+export interface StationMetadata extends GroundStationSpec {
+  operator: string;
+  hardware_summary: string;
+  site_rationale: string;
+  optical_footprint_radius_m: number;
+  rf_footprint_radius_m: number;
+}
+
+export type SelectedEntityRef =
+  | { kind: "satellite"; satIdx: number }
+  | { kind: "station"; stationId: string }
+  | { kind: "aoi"; aoiId: string }
+  | { kind: "isl"; satA: number; satB: number }
+  | { kind: "saa" };
+
+export type GlobeViewMode = "3d" | "2d" | "2.5d";
+export type MapImageryMode = "hybrid" | "satellite" | "dark";
+
+export interface CameraCommand {
+  id: number;
+  type: "fly_sat" | "fly_ground" | "reset";
+  lat?: number;
+  lon?: number;
+  alt_m?: number;
+  height_m?: number;
+}
+
 export interface SimulateResponse {
+  constellation_group: string;
   summary: SimulationSummary;
   provenance: ProvenanceBundle;
   economics: EconomicsResult;
   stations: GroundStationSpec[];
+  station_metadata: Record<string, StationMetadata>;
+  sat_metadata: SatelliteMetadata[];
   aois: CrisisAOISpec[];
   telemetry: TimestepTelemetry[];
   supabase_saved: boolean;
@@ -373,6 +435,7 @@ export interface DbMigrateResponse {
 
 export interface DefaultBundle {
   presets: PresetSpec[];
+  constellations: ConstellationSpec[];
   live_feeds: LiveFeedsResponse;
   simulate: SimulateResponse;
   triage: PlanetaryTriageReport;

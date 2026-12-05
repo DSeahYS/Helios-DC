@@ -208,6 +208,118 @@ body,
   background: var(--bg-canvas);
 }
 
+.viewport-control-strip {
+  height: 28px;
+  min-height: 28px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.segmented-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.seg-btn {
+  border: none;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  height: 20px;
+  padding: 0 7px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg-btn:last-child {
+  border-right: none;
+}
+
+.seg-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.seg-btn.active {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.chip-btn {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-hover);
+}
+
+.chip-btn.active {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.cesium-credit-bar {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 2;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+  max-width: 280px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.cesium-credit-bar .cesium-credit-logoContainer,
+.cesium-credit-bar .cesium-credit-expand-link {
+  display: none !important;
+}
+
+.cesium-credit-bar .cesium-widget-credits,
+.cesium-credit-bar .cesium-credit-textContainer {
+  display: inline;
+  color: var(--text-muted);
+  font-size: 9px;
+}
+
+.inspector-narrative {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
 .globe-overlay-top {
   position: absolute;
   top: 8px;

@@ -9,6 +9,7 @@ import duckdb
 import httpx
 import satkit
 
+from helios_dc.entity_catalog import CONSTELLATION_CATALOG
 from helios_dc.models import (
     CrisisAOISpec,
     GroundStationSpec,
@@ -24,6 +25,8 @@ CELESTRAK_GROUP_URLS: dict[str, str] = {
     "tanager": "https://celestrak.org/NORAD/elements/gp.php?NAME=TANAGER&FORMAT=JSON",
     "resource": "https://celestrak.org/NORAD/elements/gp.php?GROUP=resource&FORMAT=JSON",
     "starlink": "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=JSON",
+    "weather": "https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&FORMAT=JSON",
+    "science": "https://celestrak.org/NORAD/elements/gp.php?GROUP=science&FORMAT=JSON",
 }
 
 CELESTRAK_SEED_FILES: dict[str, str] = {
@@ -31,6 +34,8 @@ CELESTRAK_SEED_FILES: dict[str, str] = {
     "tanager": "omm_tanager.json",
     "resource": "omm_resource.json",
     "starlink": "omm_starlink.json",
+    "weather": "omm_weather.json",
+    "science": "omm_science.json",
 }
 
 NOAA_KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
@@ -254,6 +259,37 @@ def select_starlink_multiplane_slice(
             seen_ids.add(nid)
             if len(selected) >= target_count:
                 break
+    return selected
+
+
+def select_leo_representative_slice(
+    records: list[dict[str, Any]],
+    target_count: int = 24,
+    priority_prefixes: tuple[str, ...] = (),
+) -> list[dict[str, Any]]:
+    """Filter OMM records to LEO (MEAN_MOTION >= 11.0) and deterministically slice across RAAN."""
+    leo = [r for r in records if float(r.get("MEAN_MOTION", 0.0)) >= 11.0]
+    if len(leo) <= target_count:
+        return leo
+    selected: list[dict[str, Any]] = []
+    seen_ids: set[int] = set()
+    sorted_leo = sorted(leo, key=lambda r: int(r.get("NORAD_CAT_ID", 0)))
+    for prefix in priority_prefixes:
+        for rec in sorted_leo:
+            nid = int(rec.get("NORAD_CAT_ID", 0))
+            name = str(rec.get("OBJECT_NAME", "")).upper()
+            if nid not in seen_ids and name.startswith(prefix):
+                selected.append(rec)
+                seen_ids.add(nid)
+                if len(selected) >= target_count:
+                    return selected
+                break
+    remaining = [r for r in leo if int(r.get("NORAD_CAT_ID", 0)) not in seen_ids]
+    for rec in select_starlink_multiplane_slice(remaining, target_count=target_count - len(selected)):
+        nid = int(rec.get("NORAD_CAT_ID", 0))
+        if nid not in seen_ids:
+            selected.append(rec)
+            seen_ids.add(nid)
     return selected
 
 
@@ -917,6 +953,42 @@ class HeliosDataCache:
             records = resp.json()
             if group_key == "starlink":
                 records = select_starlink_multiplane_slice(records, target_count=24)
+            elif group_key == "weather":
+                records = select_leo_representative_slice(
+                    records,
+                    target_count=24,
+                    priority_prefixes=(
+                        "NOAA 20",
+                        "NOAA 21",
+                        "SUOMI",
+                        "METOP-B",
+                        "METOP-C",
+                        "METOP-SGA1",
+                        "SENTINEL-3A",
+                        "SENTINEL-3B",
+                        "METEOR-M2",
+                        "FENGYUN 3",
+                    ),
+                )
+            elif group_key == "science":
+                records = select_leo_representative_slice(
+                    records,
+                    target_count=24,
+                    priority_prefixes=(
+                        "HST",
+                        "SWARM A",
+                        "SWARM B",
+                        "SWARM C",
+                        "CRYOSAT",
+                        "OCO 2",
+                        "NUSTAR",
+                        "IXPE",
+                        "GCOM-W1",
+                        "TIMED",
+                        "IRIS",
+                        "HINODE",
+                    ),
+                )
             self._store_omm_records(
                 group_key,
                 records,
@@ -958,6 +1030,48 @@ class HeliosDataCache:
             [group_key],
         ).fetchall()
         return [json.loads(row[0]) for row in rows]
+
+    def get_constellation_omms(
+        self,
+        constellation_group: str,
+        limit: int = 28,
+    ) -> list[dict[str, Any]]:
+        """Return a deterministic LEO slice (MEAN_MOTION >= 11.0, <= limit) for a constellation."""
+        if constellation_group == "all-active-mix":
+            parts = [
+                self.get_omm_records("tanager"),
+                [r for r in self.get_omm_records("stations") if float(r.get("MEAN_MOTION", 0.0)) >= 11.0][:4],
+                select_leo_representative_slice(self.get_omm_records("resource"), target_count=8),
+                select_leo_representative_slice(self.get_omm_records("weather"), target_count=6),
+                select_leo_representative_slice(self.get_omm_records("starlink"), target_count=8),
+            ]
+            combined: list[dict[str, Any]] = []
+            seen_ids: set[int] = set()
+            for bucket in parts:
+                for rec in bucket:
+                    nid = int(rec.get("NORAD_CAT_ID", 0))
+                    if nid <= 0 or nid in seen_ids:
+                        continue
+                    if float(rec.get("MEAN_MOTION", 0.0)) < 11.0:
+                        continue
+                    seen_ids.add(nid)
+                    combined.append(rec)
+                    if len(combined) >= limit:
+                        return combined
+            return combined
+
+        if constellation_group not in CELESTRAK_GROUP_URLS:
+            raise ValueError(f"Unknown constellation_group '{constellation_group}'")
+
+        raw = self.get_omm_records(constellation_group)
+        if constellation_group == "resource":
+            return select_leo_representative_slice(
+                raw,
+                target_count=min(limit, 24),
+                priority_prefixes=("SENTINEL", "LANDSAT", "ALOS", "RESURS", "TERRA", "AQUA"),
+            )
+        leo = [r for r in raw if float(r.get("MEAN_MOTION", 0.0)) >= 11.0]
+        return leo[:limit]
 
     def get_active_eonet_aois(
         self,

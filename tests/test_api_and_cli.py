@@ -50,7 +50,28 @@ def test_api_health_presets_and_live_feeds() -> None:
     assert feeds["noaa_space_weather"]["latest"] is not None
     assert feeds["celestrak_omm"]["tanager"]["count"] >= 1
     assert feeds["celestrak_omm"]["starlink"]["count"] >= 1
+    assert feeds["celestrak_omm"]["weather"]["count"] >= 1
+    assert feeds["celestrak_omm"]["science"]["count"] >= 1
     assert len(feeds["ogs_stations"]) >= 8
+
+    const_resp = client.get("/api/constellations")
+    assert const_resp.status_code == 200
+    constellations = const_resp.json()
+    const_ids = {c["id"] for c in constellations}
+    assert {
+        "scenario-default",
+        "tanager",
+        "stations",
+        "starlink",
+        "resource",
+        "weather",
+        "science",
+        "all-active-mix",
+    }.issubset(const_ids)
+    by_id = {c["id"]: c for c in constellations}
+    assert by_id["weather"]["sat_count"] >= 10
+    assert by_id["science"]["sat_count"] >= 10
+    assert by_id["all-active-mix"]["sat_count"] >= 20
 
 
 def test_api_simulate_and_ops_endpoints() -> None:
@@ -74,6 +95,39 @@ def test_api_simulate_and_ops_endpoints() -> None:
     assert len(sim["aois"]) > 0
     assert sim["economics"]["orbital_lcoc_usd_per_gpu_hr"] > 0.0
     assert "config_sha256" in sim["provenance"]
+    assert sim["constellation_group"] == "scenario-default"
+    assert len(sim["sat_metadata"]) == len(sim["telemetry"][0]["sat_names"])
+    assert len(sim["station_metadata"]) == len(sim["stations"])
+
+    weather_sim_resp = client.post(
+        "/api/simulate",
+        json={
+            "preset_id": "tanager-eonet-triage",
+            "constellation_group": "weather",
+        },
+    )
+    assert weather_sim_resp.status_code == 200
+    weather_sim = weather_sim_resp.json()
+    assert weather_sim["constellation_group"] == "weather"
+    assert len(weather_sim["sat_metadata"]) == len(weather_sim["telemetry"][0]["sat_names"])
+    assert any(
+        "NOAA" in m["name"] or "METOP" in m["name"] or "SUOMI" in m["name"]
+        for m in weather_sim["sat_metadata"]
+    )
+
+    tanager_sim_resp = client.post(
+        "/api/simulate",
+        json={
+            "preset_id": "tanager-eonet-triage",
+            "constellation_group": "tanager",
+        },
+    )
+    assert tanager_sim_resp.status_code == 200
+    tanager_sim = tanager_sim_resp.json()
+    assert tanager_sim["constellation_group"] == "tanager"
+    assert len(tanager_sim["sat_metadata"]) == 2
+    assert all("TANAGER" in m["name"] for m in tanager_sim["sat_metadata"])
+    assert tanager_sim["sat_metadata"][0]["operator"] == "Planet Labs / Carbon Mapper"
 
     bad_sim = client.post("/api/simulate", json={"preset_id": "nonexistent-preset"})
     assert bad_sim.status_code == 404
@@ -160,6 +214,12 @@ def test_cli_commands_end_to_end(tmp_path: Path, monkeypatch) -> None:
     root_resp = client.get("/")
     assert root_resp.status_code == 200
     assert "HELIOS-DC" in root_resp.text
+    fav_resp = client.get("/favicon.ico")
+    assert fav_resp.status_code == 200
+    cesium_worker_resp = client.get("/cesium/Workers/combineGeometry.js")
+    assert cesium_worker_resp.status_code == 200
+    cesium_asset_resp = client.get("/cesium/Assets/approximateTerrainHeights.json")
+    assert cesium_asset_resp.status_code == 200
     bundle_resp = client.get("/default_bundle.json")
     assert bundle_resp.status_code == 200
     _assert_no_secrets_leaked(bundle_resp.text)

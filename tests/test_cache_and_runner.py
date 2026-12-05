@@ -83,6 +83,10 @@ def test_duckdb_real_seeds_and_celestrak_ttl(tmp_path: Path) -> None:
                     return httpx.Response(200, json=json.loads((seeds_dir / "omm_resource.json").read_text()))
                 if "starlink" in url:
                     return httpx.Response(200, json=json.loads((seeds_dir / "omm_starlink.json").read_text()))
+                if "weather" in url:
+                    return httpx.Response(200, json=json.loads((seeds_dir / "omm_weather.json").read_text()))
+                if "science" in url:
+                    return httpx.Response(200, json=json.loads((seeds_dir / "omm_science.json").read_text()))
                 return httpx.Response(200, json=json.loads((seeds_dir / "omm_stations.json").read_text()))
             if "noaa-planetary-k-index" in url:
                 return httpx.Response(200, json=json.loads((seeds_dir / "noaa_kp_latest.json").read_text()))
@@ -108,13 +112,15 @@ def test_duckdb_real_seeds_and_celestrak_ttl(tmp_path: Path) -> None:
         mock_client = httpx.Client(transport=httpx.MockTransport(_handler))
         first = cache.sync_live_data(force=False, http_client=mock_client)
         assert first["celestrak_stations"] == "synced"
-        assert celestrak_hits == 4
+        assert first["celestrak_weather"] == "synced"
+        assert first["celestrak_science"] == "synced"
+        assert celestrak_hits == 6
 
         # Second sync even with force=True must enforce CelesTrak >= 7200s rate protection.
         second = cache.sync_live_data(force=True, http_client=mock_client)
         assert second["celestrak_stations"] == "skipped_rate_limit"
         assert second["celestrak_tanager"] == "skipped_rate_limit"
-        assert celestrak_hits == 4
+        assert celestrak_hits == 6
         assert second["noaa_swpc"] == "synced"
 
 

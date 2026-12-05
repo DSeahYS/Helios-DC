@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
+  fetchConstellations,
   fetchHealth,
   fetchLiveFeeds,
   fetchPresets,
@@ -20,14 +21,17 @@ import {
   syncLiveCache,
 } from "./api";
 import { DaylightMigrationPanel } from "./components/DaylightMigrationPanel";
+import { EntityInspectorPanel } from "./components/EntityInspectorPanel";
 import { MdaoInspectorPanel } from "./components/MdaoInspectorPanel";
-import { OrbitalGlobe3D } from "./components/OrbitalGlobe3D";
+import { OrbitalCesiumViewport } from "./components/OrbitalCesiumViewport";
 import { PlanetaryTriagePanel } from "./components/PlanetaryTriagePanel";
 import { ProvenanceDbPanel } from "./components/ProvenanceDbPanel";
 import { StormRiskPanel } from "./components/StormRiskPanel";
 import { TelemetryCharts } from "./components/TelemetryCharts";
 import { getSupabaseClient } from "./supabase";
 import type {
+  CameraCommand,
+  ConstellationSpec,
   DaylightMigrationReport,
   DbMigrateResponse,
   HealthResponse,
@@ -35,15 +39,18 @@ import type {
   MdaoAnalyzeResponse,
   PlanetaryTriageReport,
   PresetSpec,
+  SelectedEntityRef,
   SimulateResponse,
   StormRiskReport,
 } from "./types";
 
-type OperationalTab = "mdao" | "triage" | "migration" | "storm" | "provenance";
+type OperationalTab = "inspector" | "mdao" | "triage" | "migration" | "storm" | "provenance";
 
 export function App() {
   const [presets, setPresets] = useState<PresetSpec[]>([]);
+  const [constellations, setConstellations] = useState<ConstellationSpec[]>([]);
   const [selectedPreset, setSelectedPreset] = useState<string>("tanager-eonet-triage");
+  const [selectedConstellation, setSelectedConstellation] = useState<string>("scenario-default");
   const [launchCost, setLaunchCost] = useState<number>(2500);
   const [gridDelay, setGridDelay] = useState<number>(61);
 
@@ -57,10 +64,15 @@ export function App() {
   const [mdaoData, setMdaoData] = useState<MdaoAnalyzeResponse | null>(null);
   const [migrateResult, setMigrateResult] = useState<DbMigrateResponse | null>(null);
 
-  const [activeTab, setActiveTab] = useState<OperationalTab>("mdao");
+  const [activeTab, setActiveTab] = useState<OperationalTab>("inspector");
   const [tIdx, setTIdx] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [selectedSatIdx, setSelectedSatIdx] = useState<number>(0);
+  const [selectedEntity, setSelectedEntity] = useState<SelectedEntityRef>({
+    kind: "satellite",
+    satIdx: 0,
+  });
+  const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
 
   const [offlineFallback, setOfflineFallback] = useState<boolean>(false);
   const [simLoading, setSimLoading] = useState<boolean>(false);
@@ -77,14 +89,16 @@ export function App() {
     let active = true;
     async function bootstrap() {
       setSimLoading(true);
-      const [hRes, pRes, fRes, sRes, mRes] = await Promise.all([
+      const [hRes, pRes, cRes, fRes, sRes, mRes] = await Promise.all([
         fetchHealth(),
         fetchPresets(),
+        fetchConstellations(),
         fetchLiveFeeds(),
         runSimulate({
           preset_id: "tanager-eonet-triage",
           launch_cost_usd_per_kg: 2500,
           grid_delay_months: 61,
+          constellation_group: "scenario-default",
         }),
         runMdao(),
       ]);
@@ -93,6 +107,7 @@ export function App() {
       }
       setHealth(hRes.data);
       setPresets(pRes.data);
+      setConstellations(cRes.data);
       setLiveFeeds(fRes.data);
       setSimData(sRes.data);
       setMdaoData(mRes.data);
@@ -128,19 +143,39 @@ export function App() {
     }
   }, [activeTab]);
 
-  async function handleSimulate(presetId = selectedPreset) {
+  async function handleSimulate(
+    presetId = selectedPreset,
+    constellationGroup = selectedConstellation,
+  ) {
     setSimLoading(true);
     setPlaying(false);
     const res = await runSimulate({
       preset_id: presetId,
       launch_cost_usd_per_kg: launchCost,
       grid_delay_months: gridDelay,
+      constellation_group: constellationGroup,
     });
     setSimData(res.data);
     setTIdx(0);
     setSelectedSatIdx(0);
+    setSelectedEntity({ kind: "satellite", satIdx: 0 });
     setOfflineFallback(res.offlineFallback);
     setSimLoading(false);
+  }
+
+  function handleSelectEntity(ref: SelectedEntityRef) {
+    setSelectedEntity(ref);
+    if (ref.kind === "satellite") {
+      setSelectedSatIdx(ref.satIdx);
+    }
+    setActiveTab("inspector");
+  }
+
+  function dispatchCameraCommand(cmd: Omit<CameraCommand, "id">) {
+    setCameraCommand((prev) => ({
+      ...cmd,
+      id: (prev?.id ?? 0) + 1,
+    }));
   }
 
   async function handleRunTriage() {
@@ -232,7 +267,8 @@ export function App() {
             onChange={(e) => {
               const nextPreset = e.target.value;
               setSelectedPreset(nextPreset);
-              void handleSimulate(nextPreset);
+              setSelectedConstellation("scenario-default");
+              void handleSimulate(nextPreset, "scenario-default");
             }}
           >
             {presets.map((p) => (
@@ -331,13 +367,23 @@ export function App() {
       <div className="split-workbench">
         <section className="left-column">
           <div className="globe-pane">
-            <OrbitalGlobe3D
+            <OrbitalCesiumViewport
               telemetry={telemetry}
               tIdx={tIdx}
               stations={simData?.stations ?? []}
+              stationMetadata={simData?.station_metadata ?? {}}
               aois={simData?.aois ?? []}
-              selectedSatIdx={selectedSatIdx}
-              onSelectSat={setSelectedSatIdx}
+              constellations={constellations}
+              selectedConstellation={selectedConstellation}
+              onSelectConstellation={(group) => {
+                setSelectedConstellation(group);
+                void handleSimulate(selectedPreset, group);
+              }}
+              selectedEntity={selectedEntity}
+              onSelectEntity={handleSelectEntity}
+              cameraCommand={cameraCommand}
+              onResetCamera={() => dispatchCameraCommand({ type: "reset" })}
+              simLoading={simLoading}
             />
             <div className="transport-strip">
               <button
@@ -407,6 +453,13 @@ export function App() {
           <nav className="mode-strip" aria-label="Operational Modes">
             <button
               type="button"
+              className={`mode-tab ${activeTab === "inspector" ? "active" : ""}`}
+              onClick={() => setActiveTab("inspector")}
+            >
+              Entity Inspector
+            </button>
+            <button
+              type="button"
               className={`mode-tab ${activeTab === "mdao" ? "active" : ""}`}
               onClick={() => setActiveTab("mdao")}
             >
@@ -443,6 +496,20 @@ export function App() {
           </nav>
 
           <div className="right-body">
+            {activeTab === "inspector" && (
+              <EntityInspectorPanel
+                currentStep={currentStep}
+                satMetadata={simData?.sat_metadata ?? []}
+                stations={simData?.stations ?? []}
+                stationMetadata={simData?.station_metadata ?? {}}
+                ogsWeatherStations={liveFeeds?.ogs_stations ?? []}
+                aois={simData?.aois ?? []}
+                selectedEntity={selectedEntity}
+                onSelectEntity={handleSelectEntity}
+                onCameraCommand={dispatchCameraCommand}
+              />
+            )}
+
             {activeTab === "mdao" && (
               <MdaoInspectorPanel
                 summary={summary}

@@ -1,5 +1,6 @@
 import type {
   CacheSyncResponse,
+  ConstellationSpec,
   DaylightMigrationReport,
   DbMigrateResponse,
   DefaultBundle,
@@ -73,6 +74,16 @@ export async function fetchPresets(): Promise<ApiResult<PresetSpec[]>> {
   }
 }
 
+export async function fetchConstellations(): Promise<ApiResult<ConstellationSpec[]>> {
+  try {
+    const data = await fetchJson<ConstellationSpec[]>("/api/constellations");
+    return { data, offlineFallback: false };
+  } catch {
+    const bundle = await loadFallbackBundle();
+    return { data: bundle.constellations ?? [], offlineFallback: true };
+  }
+}
+
 export async function fetchLiveFeeds(): Promise<ApiResult<LiveFeedsResponse>> {
   try {
     const data = await fetchJson<LiveFeedsResponse>("/api/live-feeds");
@@ -87,6 +98,7 @@ export async function runSimulate(params: {
   preset_id: string;
   launch_cost_usd_per_kg: number;
   grid_delay_months: number;
+  constellation_group?: string;
 }): Promise<ApiResult<SimulateResponse>> {
   try {
     const data = await fetchJson<SimulateResponse>("/api/simulate", {
