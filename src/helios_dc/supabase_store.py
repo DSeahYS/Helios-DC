@@ -71,7 +71,7 @@ class SupabaseStore:
         dsn = self._get_dsn()
         if not dsn:
             raise RuntimeError("PostgreSQL DSN is not configured")
-        return psycopg.connect(dsn, connect_timeout=5)
+        return psycopg.connect(dsn, connect_timeout=8, prepare_threshold=None)
 
     def status(self) -> dict[str, Any]:
         """Inspect PostgreSQL and PostgREST connectivity without exposing credentials."""

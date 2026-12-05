@@ -1,40 +1,64 @@
 # HELIOS-DC
 
-Coupled space-edge physics engine, planetary emergency triage solver, space-weather risk modeler, and flight-software 3D orbital workbench backed by live space, weather, and disaster APIs.
+Deterministic orbital compute physics engine, planetary emergency edge-triage solver, space-weather risk modeler, and Three.js flight-software workbench backed by live space, weather, and disaster APIs.
 
-## Real-world problems addressed
+![HELIOS-DC 3D Orbital Workbench, Synchronized Trace Deck, and MDAO Inspector](docs/assets/01-workbench-telemetry-mdao.png)
 
-1. **Disaster and climate alert latency.** Earth-observation spacecraft such as Carbon Mapper's Tanager (`NORAD 60507`, `100886`) and wildfire detectors capture gigabytes of imagery over oceans and cloud decks while waiting on regional ground passes. HELIOS-DC models onboard AI cloud-masking and triage, in-orbit Ed25519 signature attestation, and multi-hop 1550 nm optical inter-satellite link (ISL) relay to the first clear-sky optical ground station (OGS). Across 20 live open NASA EONET disasters, measured mean alert latency drops from 103.89 min to 21.43 min (4.8x faster) with 99.999958% downlink bandwidth saved.
-2. **Solar maximum drag and parametric LEO risk.** During the May 10-14, 2024 G5 storm (`Kp = 9.0`, `F10.7 = 230.0 sfu`, `SEP = 192.1 pfu`), NRLMSISE-00 thermospheric drag jumps by a peak ratio of 10.80x (`10.85 m/s` storm `dv` at 350 km) and triggers 295 parametric breaches across 350/550/700 km shells, compared with 0 breaches under quiet Dec 2026 NOAA SWPC conditions (`Kp = 2.23`, `F10.7 = 124.0 sfu`).
-3. **Orbital compute physics vs. grid-delayed Earth DCs.** With over 2,060 GW queued for US grid interconnection at a 61-month median wait (LBNL), HELIOS-DC couples two-sided Stefan-Boltzmann radiator limits, Li-ion eclipse depth-of-discharge, `aep8` trapped proton/electron radiation, ITU-R S.1590/P.1622/P.1814 1550 nm optical links with Ka-band RF fallback, `SALib` Sobol sensitivity, and `pymoo` NSGA-II trade studies.
+## Why HELIOS-DC exists
 
-## Live APIs and database persistence
+1. **Disaster and climate alert latency.** Wildfire detectors and hyperspectral satellites such as Carbon Mapper's `TANAGER-1` (`NORAD 60507`) and `TANAGER-2` (`NORAD 100886`) capture gigabytes of imagery over oceans and cloud decks while waiting for regional ground passes. Onboard AI triage, Ed25519 in-orbit attestation, and multi-hop 1550 nm optical inter-satellite link (ISL) relay cut alert delivery latency from hours to minutes.
+2. **Solar maximum drag and parametric LEO risk.** During the May 10-14, 2024 G5 superstorm (`Kp = 9.00`, `SEP = 192.1 pfu`), NRLMSISE-00 thermospheric drag jumped by `10.80x` (`10.85 m/s` storm `dv` at 350 km), triggering 295 parametric breaches across 350, 550, and 700 km shells while fewer than 2% of LEO spacecraft carry traditional indemnity coverage.
+3. **Grid-delayed terrestrial AI compute vs. orbital physics.** With over 2,060 GW waiting in US grid interconnection queues at a 61-month median wait (LBNL), HELIOS-DC enforces Stefan-Boltzmann two-sided radiator limits, Li-ion eclipse fade, NASA `aep8` radiation upsets, ITU-R optical attenuation, and the communication-intensity ceiling ($\Gamma \le \Gamma_{\max}$) instead of static textbook multipliers.
 
-HELIOS-DC fetches and caches live data in local DuckDB (with verbatim real-API captures in `data/seeds/` for offline reproducibility and a 7,200 s cooldown on CelesTrak GP feeds) and supports dual-tier sync to Supabase (`HeliosDC`):
+## Product showcase
 
-- **CelesTrak GP OMM JSON:** `TANAGER-1/2`, `ISS (ZARYA)` and active stations, `resource` EO spacecraft (166 satellites), and a 24-satellite multi-plane `starlink` slice.
-- **NASA EONET v3:** 20 live open global disasters (cyclones, wildfires, severe storms).
-- **Open-Meteo Forecast and ERA5 Archive:** Hourly cloud layers (`cloud_cover_low/mid/high`), precipitation, humidity, and forecast visibility across 8 global OGS sites and active EONET coordinates.
-- **NASA POWER:** Satellite-observed daily surface irradiance and cloud fraction across the 8 OGS sites.
-- **NOAA SWPC and NASA DONKI:** Real-time 3-hourly `Kp`, daily `F10.7` flux, and May 2024 G5 `GST`/`SEP` logs.
+### 1. Coupled 3D digital twin and MDAO inspector
 
-### Supabase (`HeliosDC`) `.env` setup
+The desktop workbench pairs a Three.js ITRF/SGP4 viewport (propagated NORAD orbits, solar terminator shading, South Atlantic Anomaly wireframe, optical ISL vectors, and NASA EONET beacons) with a synchronized oscilloscope trace deck (`LINK MARGIN [dB]`, `RADIATOR TEMP [K] / SOC [%]`, `NVME BUFFER [TB] / U_EFF`), 6-parameter `SALib` Sobol sensitivity bars (`ogs_cloud_factor` `ST = 0.529`, `workload_gamma_log10` `ST = 0.321`), and a 24-point `pymoo` NSGA-II Pareto frontier (`$5.02/hr` min LCOC at `710.6 km`, `39.6 kg/kW` min specific mass).
 
-Copy `.env.example` to `.env` (never commit `.env`) and fill `SUPABASE_URL` (`https://<project-ref>.supabase.co`), `SUPABASE_POOLER_HOST` (optional), `SUPABASE_DB_PASSWORD`, and `SUPABASE_PUBLISHABLE_KEY`, then apply [supabase/migrations/0001_helios_dc_schema.sql](supabase/migrations/0001_helios_dc_schema.sql):
+### 2. Planetary emergency edge triage (live NASA EONET + CelesTrak)
 
-```powershell
-uv run helios db status
-uv run helios db migrate
+![Planetary Emergency Edge Triage with Ed25519 Attestation](docs/assets/02-eonet-emergency-triage.png)
+
+Evaluating 186 real CelesTrak EO satellites against 20 live open NASA EONET v3 events and Open-Meteo cloud masks compresses mean alert delivery from `103.9 min` (raw downlink) to `21.43 min` (`4.8x` speedup) with `99.999958%` bandwidth saved. Every alert carries an Ed25519 payload signature verified inline in the browser via WebCrypto.
+
+### 3. Terminator and SAA daylight live-migration (24-sat Starlink slice)
+
+![Starlink Daylight Live-Migration State Sweep](docs/assets/03-starlink-isl-migration.png)
+
+Across 24 multi-plane CelesTrak Starlink spacecraft (`61.7%` ISL reachability, `120 s` terminator/SAA lookahead), workload checkpoints up to `25.0 GB` complete within `80.01 s` over `2.5 Gbps` optical ISLs, deleting `54.19 kg` of Li-ion battery mass and `17.54 m^2` of recharge solar area (`$258,259.05` launch CAPEX saved per node). Checkpoints of `100 GB` (`320.01 s`) and `250 GB` (`800.01 s`) exceed the optical contact window and flag `OVER`.
+
+### 4. May 2024 G5 superstorm replay and parametric risk underwriter
+
+![May 2024 G5 Superstorm Replay and Parametric Risk](docs/assets/04-g5-storm-parametric-risk.png)
+
+Replaying archived NASA DONKI May 2024 `GST` and `SEP` alerts alongside Open-Meteo ERA5 weather across 8 global optical ground stations surfaces `295` SLA breaches (`kp>=7`, `sep>=100pfu`, `drag_ratio>=5x`, `goodput<0.85`), compared with `0` breaches on the live Dec 2026 NOAA SWPC feed (`Kp = 2.23`, `F10.7 = 124.0 sfu`). The 300-trial Solar Cycle 25 Monte Carlo tail model quantifies expected annual loss (`$562,420.87`), 95% VaR (`$1,225,459.28`), 99% TVaR (`$2,171,089.91`), and fair parametric annual premium (`$803,721.23`).
+
+### 5. Live API provenance and Supabase (`HeliosDC`) persistence
+
+![Supabase HeliosDC Status and SHA-256 Provenance Ledger](docs/assets/05-supabase-provenance-db.png)
+
+Every run logs exact config SHA-256 hashes, seed manifest hashes, and live API sync timestamps into DuckDB and syncs dual-tier to Supabase PostgreSQL + PostgREST (`omm_catalog_cache`, `space_weather_observations`, `site_weather_hourly`, `eonet_disaster_events`, `simulation_runs`, and `emergency_triage_alerts`).
+
+## System architecture
+
+```mermaid
+flowchart LR
+    APIs["Live APIs: CelesTrak OMM, NASA EONET v3, Open-Meteo, NASA POWER, NOAA SWPC, NASA DONKI"] --> Cache["DuckDB Local Cache + Supabase HeliosDC (PG + PostgREST)"]
+    Cache --> Engines["Coupled Physics Core: Orbit/Drag (satkit), Thermal/Battery, Radiation/Goodput (aep8), 1550nm FSO/RF Link"]
+    Engines --> Ops["Operational Solvers: EONET Edge Triage (Ed25519), Daylight ISL Migration, Storm Risk MC, Sobol + NSGA-II MDAO"]
+    Ops --> Surfaces["CLI (helios) + FastAPI (/api/*) + Three.js Workbench (web/)"]
 ```
 
-## Measured benchmark results
+## Live data sources and rates
 
-| Solver / Benchmark | Measured Result (Real API Feeds) |
-| :--- | :--- |
-| Planetary Emergency Triage (`helios triage`) | 20/20 EONET events observed, 21.43 min vs 103.89 min raw (4.8x speedup), 20/20 Ed25519 signatures verified |
-| Daylight Live-Migration (`helios migrate`) | 24 Starlink sats, 61.7% ISL reachability, viable up to 25.0 GB saving 54.19 kg battery and $258,259 launch CAPEX |
-| May 2024 G5 Storm Replay (`helios storm --mode may2024_g5`) | Peak Kp 9.00, 10.80x drag spike, 295 breaches, $544,222.92 EAL, $2,029,658.14 99% TVaR |
-| Grid-Delay MDAO (`helios mdao`) | Top Sobol drivers `ogs_cloud_factor` (`ST=0.5289`) and `workload_gamma_log10` (`ST=0.3213`); 24 Pareto designs ($5.02/hr at 53.76 kg/kW) |
+| Source | Dataset | Operational Role | Rate Policy |
+| :--- | :--- | :--- | :--- |
+| CelesTrak GP JSON | `TANAGER-1/2`, `stations`, `resource` (166), `starlink` (24) | SGP4 ephemeris and ISL geometry | Strict `>= 7200 s` DuckDB TTL |
+| NASA EONET v3 | Open global disaster events (20 active) | Live emergency triage AOIs | Cached + `helios sync --live` |
+| Open-Meteo Forecast & ERA5 | Hourly layered clouds, rain, humidity, visibility | Optical vs. Ka-band link budgets and AOI cloud masks | `visibility=None` safe handling |
+| NASA POWER | Daily irradiance and `CLOUD_AMT` | Multi-site OGS verification | Cached per OGS coordinate |
+| NOAA SWPC & NASA DONKI | 3-hourly `Kp`, daily `F10.7`, `GST`/`SEP` storm logs | NRLMSISE-00 drag and polar SEP goodput | `Kp` / `F10.7` key normalization |
 
 ## Quick start
 
@@ -42,12 +66,32 @@ uv run helios db migrate
 uv sync --dev
 uv run pytest -v
 uv run helios sync --live
-uv run helios presets
-uv run helios run tanager-eonet-triage --export-dir outputs
+uv run helios db status
 uv run helios serve --port 8000
 ```
 
-Frontend development (`web/`):
+Open `http://127.0.0.1:8000` in a browser after starting `helios serve`.
+
+### CLI commands
+
+```powershell
+uv run helios presets
+uv run helios run tanager-eonet-triage --export-dir outputs
+uv run helios triage
+uv run helios migrate
+uv run helios storm --mode may2024_g5
+uv run helios mdao --sobol-samples 64 --pareto-gen 15
+```
+
+### Supabase (`HeliosDC`) `.env` setup
+
+Copy `.env.example` to `.env` (never commit `.env`), populate `SUPABASE_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_POOLER_HOST`, `SUPABASE_DB_PASSWORD`, and `SUPABASE_PUBLISHABLE_KEY`, then apply [supabase/migrations/0001_helios_dc_schema.sql](supabase/migrations/0001_helios_dc_schema.sql):
+
+```powershell
+uv run helios db migrate
+```
+
+### Frontend development (`web/`)
 
 ```powershell
 cd web
@@ -55,4 +99,4 @@ npm install
 npm run build
 ```
 
-See [idea.md](idea.md) for governing equations, verified API schema quirks, and architectural details.
+See [idea.md](idea.md) for governing equations, verified API edge cases, and calibrated scenario details.

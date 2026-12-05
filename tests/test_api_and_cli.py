@@ -142,7 +142,14 @@ def test_cli_commands_end_to_end(tmp_path: Path, monkeypatch) -> None:
     _assert_no_secrets_leaked(res_db.output)
     assert "HeliosDC" in res_db.output
 
-    for var in ("SUPABASE_URL", "SUPABASE_DB_PASSWORD", "DATABASE_URL", "SUPABASE_PUBLISHABLE_KEY"):
+    for var in (
+        "SUPABASE_URL",
+        "SUPABASE_PROJECT_REF",
+        "SUPABASE_POOLER_HOST",
+        "SUPABASE_DB_PASSWORD",
+        "DATABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+    ):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr("helios_dc.config.load_dotenv", lambda *args, **kwargs: False)
     res_mig_unconf = runner.invoke(cli_app, ["db", "migrate"])
